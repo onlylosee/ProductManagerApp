@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProductManagerApp.ViewModels"
+             x:Class="ProductManagerApp.Views.RegisterView"
+             x:DataType="vm:RegisterViewModel">
+
+    <Border Background="#FAFAFA" CornerRadius="12" Padding="40"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            BoxShadow="0 2 10 0 #22000000" MinWidth="380">
+        <StackPanel Spacing="14">
+
+            <TextBlock Text="Регистрация" FontSize="24" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="0,0,0,10"/>
+
+            <!-- ФИО -->
+            <TextBox Watermark="ФИО" Text="{Binding FullName}"
+                     IsEnabled="{Binding !IsLoading}"
+                     FontSize="14" Padding="10"/>
+
+            <!-- Логин -->
+            <TextBox Watermark="Логин" Text="{Binding Login}"
+                     IsEnabled="{Binding !IsLoading}"
+                     FontSize="14" Padding="10"/>
+
+            <!-- Роль -->
+            <ComboBox ItemsSource="{Binding Roles}"
+                      SelectedIndex="{Binding SelectedRoleIndex}"
+                      HorizontalAlignment="Stretch"
+                      FontSize="14" Padding="10"/>
+
+            <!-- Пароль с кнопкой показа -->
+            <Grid ColumnDefinitions="*, Auto">
+                <TextBox Grid.Column="0" Watermark="Пароль"
+                         Text="{Binding Password}"
+                         PasswordChar="{Binding PasswordChar}"
+                         IsEnabled="{Binding !IsLoading}"
+                         FontSize="14" Padding="10"/>
+                <Button Grid.Column="1"
+                        Command="{Binding TogglePasswordCommand}"
+                        Width="42" Height="38"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center"
+                        HorizontalContentAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTip.Tip="Показать/скрыть пароль">
+                    <Panel>
+                        <Image Source="/Assets/close_eye.png" Width="22" Height="22"
+                               IsVisible="{Binding !IsPasswordVisible}"/>
+                        <Image Source="/Assets/open_eye.png" Width="22" Height="22"
+                               IsVisible="{Binding IsPasswordVisible}"/>
+                    </Panel>
+                </Button>
+            </Grid>
+
+            <!-- Подтверждение пароля -->
+            <TextBox Watermark="Подтвердите пароль"
+                     Text="{Binding ConfirmPassword}"
+                     PasswordChar="{Binding PasswordChar}"
+                     IsEnabled="{Binding !IsLoading}"
+                     FontSize="14" Padding="10"/>
+
+            <!-- Кнопка регистрации -->
+            <Button Content="Зарегистрироваться"
+                    Command="{Binding RegisterCommand}"
+                    IsEnabled="{Binding !IsLoading}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    FontSize="14" Padding="12"
+                    Background="#4CAF50" Foreground="White"/>
+
+            <!-- Прогресс -->
+            <ProgressBar IsIndeterminate="True"
+                         IsVisible="{Binding IsLoading}"
+                         Height="3"/>
+
+            <!-- Ошибка -->
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="#D32F2F"
+                       TextWrapping="Wrap" HorizontalAlignment="Center"
+                       TextAlignment="Center" FontSize="13"/>
+
+            <!-- Успех -->
+            <TextBlock Text="{Binding SuccessMessage}" Foreground="#388E3C"
+                       TextWrapping="Wrap" HorizontalAlignment="Center"
+                       TextAlignment="Center" FontSize="13"/>
+
+            <!-- Назад к входу -->
+            <Button Content="Уже есть аккаунт? Войти"
+                    Command="{Binding GoToLoginCommand}"
+                    HorizontalAlignment="Center"
+                    Background="Transparent" Foreground="#1976D2"
+                    FontSize="13" Cursor="Hand"
+                    Padding="0" BorderThickness="0"/>
+        </StackPanel>
+    </Border>
+</UserControl>

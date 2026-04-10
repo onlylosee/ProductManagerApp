@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ProductManagerApp.ViewModels"
+             xmlns:entities="using:ProductManagerApp.Entities"
+             x:Class="ProductManagerApp.Views.ProductListView"
+             x:DataType="vm:ProductListViewModel">
+
+    <DockPanel Margin="0">
+        <!-- Верхняя панель -->
+        <Border DockPanel.Dock="Top" Background="#F5F5F5" Padding="16" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1">
+            <StackPanel Spacing="12">
+                <!-- Приветствие и выход -->
+                <Grid ColumnDefinitions="*, Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding WelcomeText}"
+                               FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="Выйти"
+                            Command="{Binding LogoutCommand}"
+                            Padding="16,8" FontSize="13"
+                            Background="#EF5350" Foreground="White"/>
+                </Grid>
+
+                <!-- Панель администратора -->
+                <Border IsVisible="{Binding IsAdmin}" Background="White"
+                        Padding="14" CornerRadius="8" BorderBrush="#E0E0E0" BorderThickness="1">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Панель администратора" FontWeight="Bold" FontSize="14"/>
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <!-- Поиск -->
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Поиск:" VerticalAlignment="Center" FontSize="13"/>
+                                <TextBox Text="{Binding SearchFilter}"
+                                         Watermark="Название, артикул, поставщик..."
+                                         Width="250" FontSize="13" Padding="8"/>
+                            </StackPanel>
+                            <!-- Сортировка -->
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Сортировка:" VerticalAlignment="Center" FontSize="13"/>
+                                <ComboBox ItemsSource="{Binding SortDisplayNames}"
+                                          SelectedIndex="{Binding SelectedSortIndex}"
+                                          Width="190" FontSize="13"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Индикатор загрузки -->
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True"
+                     IsVisible="{Binding IsLoading}" Height="3"/>
+
+        <!-- Список товаров -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Products}" Margin="8">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="entities:Product">
+                        <Border Background="White" BorderBrush="#E0E0E0" BorderThickness="1"
+                                CornerRadius="8" Padding="16" Margin="8,4">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*, Auto">
+                                <!-- Наименование -->
+                                <TextBlock Grid.Row="0" Grid.Column="0"
+                                           Text="{Binding ProductName}"
+                                           FontSize="16" FontWeight="Bold" Margin="0,0,0,6"/>
+
+                                <!-- Кнопка удаления (только для админа) -->
+                                <Button Grid.Row="0" Grid.Column="1"
+                                        Content="Удалить"
+                                        Command="{Binding $parent[ItemsControl].((vm:ProductListViewModel)DataContext).DeleteProductCommand}"
+                                        CommandParameter="{Binding ProductArticle}"
+                                        IsVisible="{Binding $parent[ItemsControl].((vm:ProductListViewModel)DataContext).IsAdmin}"
+                                        Background="#EF5350" Foreground="White"
+                                        FontSize="12" Padding="10,4"
+                                        VerticalAlignment="Top"/>
+
+                                <!-- Артикул и описание -->
+                                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Spacing="3">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="Артикул:" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock Text="{Binding ProductArticle}" FontSize="13"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap"
+                                               FontSize="13" Foreground="#666" Margin="0,2,0,0"/>
+                                </StackPanel>
+
+                                <!-- Производитель -->
+                                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                            Orientation="Horizontal" Spacing="4" Margin="0,4,0,0">
+                                    <TextBlock Text="Производитель:" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock Text="{Binding Manufacturer}" FontSize="13"/>
+                                </StackPanel>
+
+                                <!-- Детали: поставщик, цена, ед., остаток -->
+                                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                            Orientation="Horizontal" Spacing="20" Margin="0,6,0,0">
+                                    <TextBlock FontSize="13" FontStyle="Italic">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="Поставщик: {0}">
+                                                <Binding Path="Supplier"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock FontSize="13" FontWeight="Bold"
+                                               Text="{Binding Price, StringFormat='Цена: {0:N2} руб.'}"/>
+                                    <TextBlock FontSize="13"
+                                               Text="{Binding Unit, StringFormat='Ед.: {0}'}"/>
+                                    <TextBlock FontSize="13"
+                                               Text="{Binding StockQuantity, StringFormat='На складе: {0}'}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
